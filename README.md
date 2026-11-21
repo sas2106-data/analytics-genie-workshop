@@ -8,10 +8,11 @@ control who sees what.
 The steps:
 - **① Layered architecture & pipeline:** a Lakeflow pipeline **unions** `annuity_policy` and `life_policy` into the
   **ruby** table, then pares it down to **5 columns** in the **diamond** table.
-- **② After the table:** data-quality results, lineage, column docs, and a certified Unity Catalog **metric view**.
-- **③ AI/BI dashboard** with filters and a shareable link.
-- **④ Genie Agent** with instructions and sample questions.
-- **⑤ Governance, sharing and access control.**
+- **② After the table:** data-quality results, lineage and column docs.
+- **③ Certified metric view:** the policy KPIs defined once in Unity Catalog (`policy_metrics`), queried with `MEASURE()`.
+- **④ AI/BI dashboard** with filters and a shareable link.
+- **⑤ Genie Agent** with instructions and sample questions.
+- **⑥ Governance, sharing and access control.**
 
 ![Architecture](docs/architecture.png)
 
@@ -21,9 +22,9 @@ The steps:
 |---|---|
 | `pipeline/policy_layers.sql` | **The pipeline**: ruby (`policy_ruby`, the union) and diamond (`policy_diamond`, 5 columns), with column comments and expectations |
 | `sql/01_explore_sources.sql` | A 5-minute look at the two sources in the SQL Editor: different column names, raw status values |
-| `sql/02_metric_view.sql` | The certified metric view `policy_metrics` on the diamond table |
-| `notebooks/00_Setup` … `05_Governance` | **One step-by-step notebook per module**: numbered steps for the UI, the SQL to paste, and a catch-up cell that does the step in code |
-| `notebooks/06_Cleanup`, `notebooks/Run_All` | Delete your resources; run every module in order (facilitator dry run) |
+| `sql/03_metric_view.sql` | The certified metric view `policy_metrics` on the diamond table (finished definition, for the SQL Editor) |
+| `notebooks/00_Setup` … `06_Governance` | **One step-by-step notebook per module**: numbered steps for the UI, the SQL to paste, and a catch-up cell that does the step in code |
+| `notebooks/07_Cleanup`, `notebooks/Run_All` | Delete your resources; run every module in order (facilitator dry run) |
 | `notebooks/_config` | Shared settings (source/target tables, warehouse, group), loaded by every module notebook |
 | `WORKSHOP_STEPS.md` | **Step-by-step execution guide**: admin prerequisites, UI steps per module, commands, troubleshooting |
 | `docs/architecture.svg` / `.png` | The architecture, plus what must be enabled |
@@ -35,12 +36,13 @@ The steps:
 | 0:00–0:05 | Welcome and objectives |
 | 0:05–0:15 | **Overview of Databricks**: Unity Catalog, Lakeflow pipelines, metric views, Databricks SQL, AI/BI dashboards, Genie |
 | 0:15–0:45 | **1 · Layered architecture & pipeline**: a 5-minute look at the sources, then build and run the ruby → diamond pipeline in the Lakeflow Pipelines Editor; pipeline graph, expectations, schedule |
-| 0:45–1:20 | **2 · After the table**: data quality, lineage and column docs in Catalog Explorer; the certified metric view `policy_metrics` |
-| 1:20–1:35 | Break |
-| 1:35–2:25 | **3 · AI/BI dashboard**: datasets, KPI / trend / breakdown visuals, filters and a parameter; publish and share |
-| 2:25–3:00 | **4 · Genie Agent**: instructions, sample questions, example SQL; business-style questions; Monitor |
+| 0:45–1:05 | **2 · After the table**: data quality, lineage and column docs in Catalog Explorer |
+| 1:05–1:30 | **3 · Certified metric view**: why ratios drift; create `policy_metrics` in the YAML editor; query with `MEASURE()`; add a filtered measure and a dimension; certify it |
+| 1:30–1:40 | Break |
+| 1:40–2:30 | **4 · AI/BI dashboard**: datasets, KPI / trend / breakdown visuals, filters and a parameter; publish and share |
+| 2:30–3:00 | **5 · Genie Agent**: instructions, sample questions, example SQL; business-style questions; Monitor |
 | 3:00–3:10 | Break |
-| 3:10–3:30 | **5 · Governance, sharing and access control**: diamond-only grants, dashboard and Genie `CAN RUN`, embedded credentials, row-filter demo |
+| 3:10–3:30 | **6 · Governance, sharing and access control**: diamond-only grants, dashboard and Genie `CAN RUN`, embedded credentials, row-filter demo |
 
 ## What must be enabled
 
@@ -65,11 +67,12 @@ The steps:
    |---|---|
    | `00_Setup` | Check the sources, create your schema |
    | `01_Layered_Pipeline` | Look at the sources, build and run the ruby → diamond pipeline, schedule it |
-   | `02_After_the_Table` | Documentation, lineage, data quality, the certified metric view |
-   | `03_AIBI_Dashboard` | Build, publish and share the *Policy Overview* dashboard |
-   | `04_Genie_Agent` | Create the Genie Agent, ask questions, monitor |
-   | `05_Governance` | Diamond-only grants, sharing, embedded credentials, row-filter demo |
-   | `06_Cleanup` | Delete your resources |
+   | `02_After_the_Table` | Documentation, lineage, data quality |
+   | `03_Metric_View` | Create, query, extend and certify the metric view `policy_metrics` |
+   | `04_AIBI_Dashboard` | Build, publish and share the *Policy Overview* dashboard |
+   | `05_Genie_Agent` | Create the Genie Agent, ask questions, monitor |
+   | `06_Governance` | Diamond-only grants, sharing, embedded credentials, row-filter demo |
+   | `07_Cleanup` | Delete your resources |
 
    Each step says what to do in the UI. If you fall behind, run that step's **catch-up cell**.
 

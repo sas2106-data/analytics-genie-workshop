@@ -1,6 +1,6 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # 06 · Clean up
+# MAGIC # 07 · Clean up
 # MAGIC Deletes **your** workshop resources: the pipeline, dashboard and Genie Agent named with your suffix, and your target
 # MAGIC schema (ruby, diamond, metric view, filter function). The **source tables are not touched**.
 # MAGIC

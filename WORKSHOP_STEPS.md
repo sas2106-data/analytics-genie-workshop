@@ -4,10 +4,11 @@
 
 The flow:
 - **① Layered architecture & pipeline:** union two tables into **ruby**, pare down to 5 columns in **diamond**.
-- **② After the table:** data quality, lineage, documentation and a certified metric view.
-- **③ AI/BI dashboard** for report developers.
-- **④ Genie Agent** for business self-serve, on the same data.
-- **⑤ Governance, sharing and access control.**
+- **② After the table:** data quality, lineage and documentation.
+- **③ Certified metric view:** the KPIs defined once in Unity Catalog.
+- **④ AI/BI dashboard** for report developers.
+- **⑤ Genie Agent** for business self-serve, on the same data.
+- **⑥ Governance, sharing and access control.**
 
 The build is deliberately small. The time goes on the layered architecture, the pipeline, and what you do with a table
 once you have one you like.
@@ -20,9 +21,9 @@ once you have one you like.
 |---|---|
 | `pipeline/policy_layers.sql` | Module 1: the Lakeflow pipeline, ruby `policy_ruby` (union) and diamond `policy_diamond` (5 columns) |
 | `sql/01_explore_sources.sql` | Module 1: a quick look at the two sources in the SQL Editor |
-| `sql/02_metric_view.sql` | Module 2: the certified metric view `policy_metrics` |
-| `notebooks/00_Setup` … `05_Governance` | **One step-by-step notebook per module**, with a catch-up cell per step |
-| `notebooks/06_Cleanup`, `notebooks/Run_All` | Delete your resources; run every module in order (facilitator dry run) |
+| `sql/03_metric_view.sql` | Module 3: the certified metric view `policy_metrics` (finished definition) |
+| `notebooks/00_Setup` … `06_Governance` | **One step-by-step notebook per module**, with a catch-up cell per step |
+| `notebooks/07_Cleanup`, `notebooks/Run_All` | Delete your resources; run every module in order (facilitator dry run) |
 
 ---
 
@@ -59,7 +60,7 @@ once you have one you like.
 1. Open `notebooks/Run_All` and set the widgets: the source catalog, schema and tables; the target catalog and schema; `warehouse_id` and `group_name`.
 2. Click **Run all**. It takes about 10 minutes and ends with links to the pipeline, dashboard and Genie Agent.
 3. Open the dashboard and the Genie Agent and check that they agree, for example on in-force policies by product line.
-4. Run `notebooks/06_Cleanup` with *Confirm delete* = `yes`.
+4. Run `notebooks/07_Cleanup` with *Confirm delete* = `yes`.
 
 ---
 
@@ -72,11 +73,11 @@ Introductions and goals for the day. Check that everyone can log in, open **Jobs
 | Platform area | What it does | Today |
 |---|---|---|
 | **Lakeflow pipelines** | Declarative pipelines: you write the tables as SQL, the pipeline works out the order, runs it and checks data quality | Module 1 |
-| **Unity Catalog** | One governance layer: grants, row filters, column masks, lineage, audit, certified assets | Modules 2 and 5 |
-| **Metric views** | Business measures defined once in Unity Catalog and reused by dashboards, Genie and SQL | Module 2 |
-| **Databricks SQL** | Serverless SQL warehouses and the SQL Editor | Modules 1–3 |
-| **AI/BI dashboards** | Governed, shareable dashboards built into the workspace | Module 3 |
-| **Genie** | Natural-language questions over governed data (Genie Agents and Genie One) | Module 4 |
+| **Unity Catalog** | One governance layer: grants, row filters, column masks, lineage, audit, certified assets | Modules 2, 3 and 6 |
+| **Metric views** | Business measures defined once in Unity Catalog and reused by dashboards, Genie and SQL | Module 3 |
+| **Databricks SQL** | Serverless SQL warehouses and the SQL Editor | Modules 1–4 |
+| **AI/BI dashboards** | Governed, shareable dashboards built into the workspace | Module 4 |
+| **Genie** | Natural-language questions over governed data (Genie Agents and Genie One) | Module 5 |
 
 End on the architecture diagram: **source → ruby → diamond**, then one diamond table feeding two surfaces.
 
@@ -103,7 +104,7 @@ End on the architecture diagram: **source → ruby → diamond**, then one diamo
    - **the declarative idea:** each table is defined once, as a query. Change the diamond columns, run again, and only what's needed is recomputed.
 6. **Schedule it:** **Schedule → Add schedule** (e.g. daily). Everything downstream (metric view, dashboard, Genie) reads the latest diamond data with no changes.
 
-## 0:45 · Module 2 — What happens after you've built a table you like (35 min)
+## 0:45 · Module 2 — What happens after you've built a table you like (20 min)
 
 **Notebook:** `notebooks/02_After_the_Table` walks through these steps, with a catch-up cell for each.
 
@@ -112,7 +113,13 @@ End on the architecture diagram: **source → ruby → diamond**, then one diamo
    - **Lineage:** `annuity_policy` and `life_policy` → `policy_ruby` → `policy_diamond`, down to column level;
    - **Sample data** and **Details** (owner, which pipeline maintains it, last refresh).
 2. **Data quality:** in the pipeline, open each table's **Data quality** tab. Rows passed and failed per expectation.
-3. **Certified metrics:** run `sql/02_metric_view.sql`, replacing `<target_catalog>` and `<target_schema>`. It creates the metric view `policy_metrics` on the diamond table, which defines these measures once:
+
+## 1:05 · Module 3 — The certified metric view (25 min)
+
+**Notebook:** `notebooks/03_Metric_View` walks through these steps, with a catch-up cell for each.
+
+1. **Why a metric view:** the notebook computes the overall in-force rate two ways: the average of the per-product-line rates, and in-force policies ÷ all policies. They differ, because the lines have different sizes. If every chart and every Genie answer computes the rate itself, the numbers drift.
+2. **Create it in the UI:** **Catalog → `policy_diamond` → Create → Metric view**, name it `policy_metrics`, paste the YAML the notebook prints into the **YAML editor**, and **Save**. In the SQL Editor, run `sql/03_metric_view.sql` instead, replacing `<target_catalog>` and `<target_schema>`. It defines these measures once:
 
    | Measure | Definition |
    |---|---|
@@ -123,20 +130,22 @@ End on the architecture diagram: **source → ruby → diamond**, then one diamo
    | `avg_premium` | `AVG(premium_amount)` |
 
    It also defines the dimensions `product_line`, `policy_status`, `issue_year` and `issue_month`, with display names and synonyms that Genie uses.
-4. Query it, wrapping every measure in `MEASURE()`:
+3. **Query it**, wrapping every measure in `MEASURE()`. Dimensions are not wrapped:
    ```sql
    SELECT product_line, MEASURE(total_policies), MEASURE(in_force_rate), MEASURE(total_premium)
    FROM <target_catalog>.<target_schema>.policy_metrics GROUP BY ALL;
    ```
-5. **Certify it:** run the last line of the script, which tags the view `system.certification_status = certified`. This needs `ASSIGN` on the tag. Show the certified badge in Catalog Explorer.
+   With no `GROUP BY`, `MEASURE(in_force_rate)` gives the true overall rate, not the average of the line rates.
+4. **Extend it:** in the YAML editor, add the dimension `issue_quarter` (`DATE_TRUNC('QUARTER', issue_date)`) and the filtered measure `in_force_premium` (`SUM(premium_amount) FILTER (WHERE policy_status = 'In force')`). Existing measures keep their names, so the dashboard and Genie keep working and can use the new ones straight away.
+5. **Certify it:** tag the view `system.certification_status = certified` (the last line of the script, or **Add tags** in Catalog Explorer). This needs `ASSIGN` on the tag. Show the certified badge in Catalog Explorer.
 
-> **Why a metric view?** If "in-force rate" is computed in each chart or in each Genie answer, the numbers drift. Defining it once in Unity Catalog means the dashboard, Genie and ad-hoc SQL all agree.
+> **Why a metric view?** Defining the measures once in Unity Catalog means the dashboard, Genie and ad-hoc SQL all agree, and a change to a definition reaches all of them at once.
 
-## 1:20 · Break (15 min)
+## 1:30 · Break (10 min)
 
-## 1:35 · Module 3 — Build the AI/BI dashboard (50 min)
+## 1:40 · Module 4 — Build the AI/BI dashboard (50 min)
 
-**Notebook:** `notebooks/03_AIBI_Dashboard` walks through these steps, with a catch-up cell for each.
+**Notebook:** `notebooks/04_AIBI_Dashboard` walks through these steps, with a catch-up cell for each.
 
 1. Go to **Dashboards → Create dashboard** and open the **Data** tab. Add two datasets:
    - **Policies (diamond):** an SQL dataset that selects the 5 diamond columns, plus `issue_month` and an `is_in_force` flag, from `policy_diamond`. This dataset powers the interactive visuals and filters.
@@ -163,9 +172,9 @@ End on the architecture diagram: **source → ruby → diamond**, then one diamo
    - Copy the link.
 6. **Check:** with no filters, the counters must match the certified table's totals. *Same numbers, one definition.*
 
-## 2:25 · Module 4 — Create the Genie Agent (35 min)
+## 2:30 · Module 5 — Create the Genie Agent (30 min)
 
-**Notebook:** `notebooks/04_Genie_Agent` walks through these steps, with a catch-up cell for each.
+**Notebook:** `notebooks/05_Genie_Agent` walks through these steps, with a catch-up cell for each.
 
 1. Go to **Genie → New**, add `policy_diamond` and `policy_metrics`, and choose the serverless warehouse.
 2. Under **Instructions**, paste the text instructions from `genie/instructions.md`:
@@ -181,9 +190,9 @@ End on the architecture diagram: **source → ruby → diamond**, then one diamo
 
 ## 3:00 · Break (10 min)
 
-## 3:10 · Module 5 — Governance, sharing & access control (20 min)
+## 3:10 · Module 6 — Governance, sharing & access control (20 min)
 
-**Notebook:** `notebooks/05_Governance` walks through these steps, with a catch-up cell for each.
+**Notebook:** `notebooks/06_Governance` walks through these steps, with a catch-up cell for each.
 
 | Layer | Grant | Where |
 |---|---|---|
@@ -219,7 +228,7 @@ Discussion points:
 
 Wrap up: two sources, two layers, one governed table, two surfaces, one set of numbers.
 
-**Clean up:** run `notebooks/06_Cleanup` with *Confirm delete* = `yes`.
+**Clean up:** run `notebooks/07_Cleanup` with *Confirm delete* = `yes`.
 
 ---
 

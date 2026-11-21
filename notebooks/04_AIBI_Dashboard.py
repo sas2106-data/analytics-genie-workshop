@@ -1,6 +1,6 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # Module 3 · Build the AI/BI dashboard (50 min)
+# MAGIC # Module 4 · Build the AI/BI dashboard (50 min)
 # MAGIC
 # MAGIC **Goal:** a published, shareable *Policy Overview* dashboard on the diamond table and the certified metric view.
 # MAGIC
@@ -13,7 +13,7 @@
 # MAGIC | 5 | 5 min | Publish and share |
 # MAGIC | 6 | 3 min | Check: the counters match the certified table |
 # MAGIC
-# MAGIC **Prerequisite:** Modules 1 and 2 are done. Most of this module is in the dashboard editor; this notebook gives you
+# MAGIC **Prerequisite:** Modules 1–3 are done (Module 3 creates the metric view). Most of this module is in the dashboard editor; this notebook gives you
 # MAGIC the exact SQL to paste and a **catch-up cell** that builds the finished dashboard for you.
 
 # COMMAND ----------
@@ -93,7 +93,7 @@ display(spark.sql(policies_sql).limit(5))
 
 # MAGIC %md
 # MAGIC ## Step 5 · Publish and share
-# MAGIC 1. Click **Publish**. Turn **Embed credentials** *off*, so viewers query with **their own** permissions (Module 5).
+# MAGIC 1. Click **Publish**. Turn **Embed credentials** *off*, so viewers query with **their own** permissions (Module 6).
 # MAGIC 2. Click **Share** and give your group **Can run**.
 # MAGIC 3. Copy the link.
 # MAGIC
@@ -146,4 +146,4 @@ display(spark.sql(f"""
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ✅ **Module 3 done.** Next: `04_Genie_Agent`.
+# MAGIC ✅ **Module 4 done.** Next: `05_Genie_Agent`.

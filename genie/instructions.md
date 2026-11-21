@@ -1,4 +1,4 @@
-# Genie Agent setup: Policies (Module 4)
+# Genie Agent setup: Policies (Module 5)
 
 Go to **Genie → New**, add `<target_catalog>.<target_schema>.policy_diamond` and
 `<target_catalog>.<target_schema>.policy_metrics`, choose the serverless SQL warehouse, then paste in the items below.

@@ -1,5 +1,6 @@
--- Module 2 · Certified metric view policy_metrics on the diamond table — run in the SQL Editor
+-- Module 3 · Certified metric view policy_metrics on the diamond table — run in the SQL Editor
 -- Replace <target_catalog> and <target_schema> with the pipeline's catalog and schema.
+-- This is the finished definition, including the two Step 4 additions (issue_quarter, in_force_premium).
 CREATE OR REPLACE VIEW <target_catalog>.<target_schema>.policy_metrics
 WITH METRICS LANGUAGE YAML
 COMMENT 'Certified policy KPIs: policy counts, in-force rate and premium by product line, status and issue period.'
@@ -23,6 +24,11 @@ fields:
     expr: DATE_TRUNC('MONTH', issue_date)
     display_name: Issue Month
     synonyms: [month, period]
+  # Step 4 addition: quarterly view
+  - name: issue_quarter
+    expr: DATE_TRUNC('QUARTER', issue_date)
+    display_name: Issue Quarter
+    synonyms: [quarter, qtr]
 measures:
   - name: total_policies
     expr: COUNT(1)
@@ -47,11 +53,24 @@ measures:
     expr: AVG(premium_amount)
     display_name: Average Premium
     synonyms: [average premium, premium per policy]
+  # Step 4 addition: filtered measure
+  - name: in_force_premium
+    expr: SUM(premium_amount) FILTER (WHERE policy_status = 'In force')
+    display_name: In-force Premium
+    comment: Premium on policies that are still in force, USD.
+    synonyms: [active premium, in force premium, premium in force]
 $$;
 
--- Query it: every measure is wrapped in MEASURE()
+-- Query it: every measure is wrapped in MEASURE(); dimensions are not
 SELECT product_line, MEASURE(total_policies), MEASURE(in_force_policies), MEASURE(in_force_rate), MEASURE(total_premium)
 FROM <target_catalog>.<target_schema>.policy_metrics GROUP BY ALL;
+
+-- No GROUP BY = the overall figure, re-aggregated correctly (not an average of per-line rates)
+SELECT MEASURE(in_force_rate) FROM <target_catalog>.<target_schema>.policy_metrics;
+
+-- Step 4: the new dimension and filtered measure
+SELECT issue_quarter, MEASURE(in_force_premium), MEASURE(total_premium)
+FROM <target_catalog>.<target_schema>.policy_metrics GROUP BY ALL ORDER BY issue_quarter;
 
 -- Optional: mark as certified (needs ASSIGN on the system.certification_status governed tag)
 ALTER VIEW <target_catalog>.<target_schema>.policy_metrics SET TAGS ('system.certification_status' = 'certified');

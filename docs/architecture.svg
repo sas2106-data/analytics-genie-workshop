@@ -33,14 +33,14 @@
   <line x1="170" y1="256" x2="198" y2="176" stroke="#1b2433" stroke-width="1.4" marker-end="url(#a)"/>
 
   <!-- after the table -->
-  <text x="595" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#d9480f">② AFTER THE TABLE · UNITY CATALOG</text>
+  <text x="595" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#d9480f">② AFTER THE TABLE · ③ METRIC VIEW</text>
   <rect x="455" y="104" width="280" height="196" rx="12" fill="#fdeee6" stroke="#d9480f" stroke-width="1.6"/>
   <rect x="471" y="118" width="248" height="74" rx="8" fill="#fff" stroke="#1b2433"/>
   <text x="595" y="140" text-anchor="middle" font-size="13" font-weight="700" fill="#1b2433">Catalog Explorer</text>
   <text x="595" y="160" text-anchor="middle" font-size="11" fill="#5b6576">lineage source → ruby → diamond · column docs</text>
   <text x="595" y="176" text-anchor="middle" font-size="11" fill="#5b6576">data-quality results · owner · refresh schedule</text>
   <rect x="471" y="206" width="248" height="82" rx="8" fill="#fff" stroke="#d9480f" stroke-width="1.8"/>
-  <text x="595" y="228" text-anchor="middle" font-size="13" font-weight="700" fill="#d9480f">Metric view <tspan font-family="Consolas, monospace">policy_metrics</tspan></text>
+  <text x="595" y="228" text-anchor="middle" font-size="13" font-weight="700" fill="#d9480f">③ Metric view <tspan font-family="Consolas, monospace">policy_metrics</tspan></text>
   <text x="595" y="248" text-anchor="middle" font-size="11" fill="#1b2433">policies · in force · in-force rate · premium</text>
   <text x="595" y="264" text-anchor="middle" font-size="11" fill="#5b6576">defined once · synonyms · certified tag</text>
   <text x="595" y="280" text-anchor="middle" font-size="10.5" fill="#5b6576">queried with MEASURE()</text>
@@ -48,13 +48,13 @@
   <line x1="423" y1="253" x2="451" y2="253" stroke="#1b2433" stroke-width="1.4" marker-end="url(#a)"/>
 
   <!-- consumers -->
-  <text x="935" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#d9480f">③ AI/BI DASHBOARD</text>
+  <text x="935" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#d9480f">④ AI/BI DASHBOARD</text>
   <rect x="770" y="104" width="410" height="90" rx="10" fill="#fff" stroke="#d9480f" stroke-width="1.8"/>
   <text x="975" y="128" text-anchor="middle" font-size="14" font-weight="700" fill="#d9480f">Policy Overview dashboard · report developers</text>
   <text x="975" y="148" text-anchor="middle" font-size="11.5" fill="#1b2433">KPI counters · monthly trend · breakdowns · certified-metrics table</text>
   <text x="975" y="166" text-anchor="middle" font-size="11" fill="#5b6576">filters: product line · status · published, shareable link</text>
   <text x="975" y="183" text-anchor="middle" font-size="11" fill="#5b6576">no embedded credentials → each viewer's own UC permissions</text>
-  <text x="935" y="222" text-anchor="middle" font-size="11" font-weight="700" fill="#d9480f">④ GENIE</text>
+  <text x="935" y="222" text-anchor="middle" font-size="11" font-weight="700" fill="#d9480f">⑤ GENIE</text>
   <rect x="770" y="232" width="410" height="90" rx="10" fill="#fff" stroke="#d9480f" stroke-width="1.8"/>
   <text x="975" y="256" text-anchor="middle" font-size="14" font-weight="700" fill="#d9480f">Genie Agent (Genie space) · business self-serve</text>
   <text x="975" y="276" text-anchor="middle" font-size="11.5" fill="#1b2433">instructions · sample questions · example SQL on the metric view</text>
@@ -68,7 +68,7 @@
   <text x="595" y="360" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b2433">Serverless SQL warehouse</text>
   <text x="595" y="378" text-anchor="middle" font-size="11" fill="#5b6576">runs SQL Editor, dashboard and Genie queries</text>
   <rect x="770" y="344" width="410" height="80" rx="10" fill="#f4f6f9" stroke="#1b2433" stroke-width="1.4"/>
-  <text x="975" y="368" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1b2433">⑤ Report developers + business users</text>
+  <text x="975" y="368" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1b2433">⑥ Report developers + business users</text>
   <text x="975" y="386" text-anchor="middle" font-size="11" fill="#1b2433">account-level Entra ID group</text>
   <text x="975" y="401" text-anchor="middle" font-size="11" fill="#1b2433">SELECT on diamond only · CAN RUN dashboard · CAN RUN Genie</text>
   <text x="975" y="416" text-anchor="middle" font-size="10.5" fill="#5b6576">sources and ruby stay private; row filters apply per viewer</text>
@@ -110,7 +110,7 @@
     <text x="856" y="618">€ Genie One / Genie Agents: free for users</text>
     <text x="874" y="634" fill="#5b6576">until 31 Jan 2027 (service principals billed).</text>
     <text x="856" y="660">⚠ Run the pipeline and create the metric</text>
-    <text x="874" y="676" fill="#5b6576">view (Modules 1–2) before the dashboard</text>
+    <text x="874" y="676" fill="#5b6576">view (Modules 1–3) before the dashboard</text>
     <text x="874" y="692" fill="#5b6576">and the Genie Agent.</text>
     <text x="856" y="718">⚠ Own tables? Only the ruby SELECTs change:</text>
     <text x="874" y="734" fill="#5b6576">map source columns to the ruby names.</text>

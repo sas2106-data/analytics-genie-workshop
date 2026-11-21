@@ -1,6 +1,6 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # Module 5 · Governance, sharing & access control (20 min)
+# MAGIC # Module 6 · Governance, sharing & access control (20 min)
 # MAGIC
 # MAGIC **Goal:** viewers get the **diamond layer only**. Ruby and the sources stay with the people who build the pipeline,
 # MAGIC and one dashboard and one Genie Agent can show different rows to different people.
@@ -12,7 +12,7 @@
 # MAGIC | 3 | 4 min | Embedded credentials: whose permissions apply |
 # MAGIC | 4 | 8 min | Demo: different rows per viewer with a row filter |
 # MAGIC
-# MAGIC **Prerequisite:** Modules 1–4 are done. Unity Catalog grants need an **account-level** group (e.g. synced from
+# MAGIC **Prerequisite:** Modules 1–5 are done. Unity Catalog grants need an **account-level** group (e.g. synced from
 # MAGIC Entra ID); set it in the **group** widget.
 
 # COMMAND ----------
@@ -150,4 +150,4 @@ display(spark.sql(f"SELECT product_line, count(*) AS rows_you_can_see FROM {diam
 # MAGIC **Undo:** remove the `WITH ROW FILTER` line from the pipeline and run it again.
 # MAGIC
 # MAGIC ✅ **Workshop done:** two sources, two layers, one governed table, two surfaces, one set of numbers.
-# MAGIC Run `06_Cleanup` when you're finished.
+# MAGIC Run `07_Cleanup` when you're finished.

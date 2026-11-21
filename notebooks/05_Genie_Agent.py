@@ -1,6 +1,6 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # Module 4 · Create the Genie Agent (35 min)
+# MAGIC # Module 5 · Create the Genie Agent (30 min)
 # MAGIC
 # MAGIC **Goal:** business users ask questions in plain language and get **the same numbers as the dashboard**, because
 # MAGIC Genie reads the same diamond table and certified metric view.
@@ -10,10 +10,10 @@
 # MAGIC | 1 | 5 min | Create the Genie Agent on the diamond table and metric view |
 # MAGIC | 2 | 7 min | Add instructions |
 # MAGIC | 3 | 5 min | Add example SQL and sample questions |
-# MAGIC | 4 | 13 min | Ask business-style questions and compare with the dashboard |
+# MAGIC | 4 | 8 min | Ask business-style questions and compare with the dashboard |
 # MAGIC | 5 | 5 min | Monitor: review what was asked, and improve |
 # MAGIC
-# MAGIC **Prerequisite:** Modules 1–3 are done. Genie needs a pro or serverless SQL warehouse and **partner-powered AI**
+# MAGIC **Prerequisite:** Modules 1–4 are done. Genie needs a pro or serverless SQL warehouse and **partner-powered AI**
 # MAGIC turned on.
 
 # COMMAND ----------
@@ -150,4 +150,4 @@ for att in msg.attachments or []:
 # MAGIC
 # MAGIC Business users can also reach this agent from **Genie One**.
 # MAGIC
-# MAGIC ✅ **Module 4 done.** Next: `05_Governance`.
+# MAGIC ✅ **Module 5 done.** Next: `06_Governance`.
