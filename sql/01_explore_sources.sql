@@ -6,7 +6,7 @@
 DESCRIBE TABLE <source_catalog>.<source_schema>.annuity_policy;
 DESCRIBE TABLE <source_catalog>.<source_schema>.life_policy;
 
--- 2. Row counts and missing policy numbers (the pipeline's expectation drops these)
+-- 2. Row counts and missing policy numbers (ruby leaves these out)
 SELECT 'annuity_policy' AS source, count(*) AS rows, count_if(policy_number IS NULL) AS missing_policy_number
 FROM <source_catalog>.<source_schema>.annuity_policy
 UNION ALL

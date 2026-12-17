@@ -13,7 +13,7 @@ The guided notebook creates the same agent.
 
 | Table | Description |
 |---|---|
-| `policy_diamond` | Diamond table: one row per annuity or life policy, with product line, standardised status, issue date and premium. Built by the ruby → diamond pipeline. |
+| `policy_diamond` | Diamond table: one row per annuity or life policy, with product line, standardised status, issue date and premium. Built from the ruby table in Module 1. |
 | `policy_metrics` | Certified metric view: total_policies, in_force_policies, in_force_rate, total_premium, avg_premium. Query measures with MEASURE(). |
 
 ## Text instructions

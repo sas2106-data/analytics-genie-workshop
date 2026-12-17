@@ -1,6 +1,8 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # Module 4 · Build the AI/BI dashboard (50 min)
+# MAGIC # Facilitator · Build the Policy Overview dashboard
+# MAGIC
+# MAGIC Participants do this in the UI (see `notebooks/04_…`). Run this notebook to build it for them, or for a dry run.
 # MAGIC
 # MAGIC **Goal:** a published, shareable *Policy Overview* dashboard on the diamond table and the certified metric view.
 # MAGIC

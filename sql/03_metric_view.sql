@@ -1,5 +1,5 @@
 -- Module 3 · Certified metric view policy_metrics on the diamond table — run in the SQL Editor
--- Replace <target_catalog> and <target_schema> with the pipeline's catalog and schema.
+-- Replace <target_catalog> and <target_schema> with the catalog and schema where you built ruby and diamond.
 -- This is the finished definition, including the two Step 4 additions (issue_quarter, in_force_premium).
 CREATE OR REPLACE VIEW <target_catalog>.<target_schema>.policy_metrics
 WITH METRICS LANGUAGE YAML

@@ -4,10 +4,10 @@
   </defs>
   <rect width="1200" height="830" fill="#ffffff"/>
   <text x="20" y="34" font-size="20" font-weight="700" fill="#1b2433">Two tables → ruby → diamond → certified metrics → dashboard + Genie · workshop architecture</text>
-  <text x="20" y="56" font-size="13" fill="#5b6576">A layered pipeline builds one reporting-ready table; two surfaces read it. A developer's chart and a business user's question return the same numbers.</text>
+  <text x="20" y="56" font-size="13" fill="#5b6576">Two SQL tables build one reporting-ready table; two surfaces read it. A developer's chart and a business user's question return the same numbers.</text>
 
   <!-- sources -->
-  <text x="222" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#d9480f">① LAYERED ARCHITECTURE · LAKEFLOW PIPELINE</text>
+  <text x="222" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#d9480f">① LAYERED ARCHITECTURE · SQL TABLES</text>
   <rect x="20" y="104" width="150" height="88" rx="10" fill="#f4f6f9" stroke="#1b2433" stroke-width="1.4"/>
   <text x="95" y="130" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1b2433">annuity_policy</text>
   <text x="95" y="150" text-anchor="middle" font-size="11" fill="#5b6576">already sourced</text>
@@ -19,11 +19,11 @@
 
   <!-- pipeline: ruby + diamond -->
   <rect x="190" y="104" width="245" height="196" rx="12" fill="#fff" stroke="#1b2433" stroke-width="1.2" stroke-dasharray="5 3"/>
-  <text x="312" y="120" text-anchor="middle" font-size="10.5" fill="#5b6576">serverless pipeline · pipeline/policy_layers.sql</text>
+  <text x="312" y="120" text-anchor="middle" font-size="10.5" fill="#5b6576">SQL notebook · 01_Ruby_and_Diamond</text>
   <rect x="202" y="128" width="221" height="74" rx="8" fill="#fbe9ec" stroke="#b4234a" stroke-width="1.6"/>
   <text x="312" y="149" text-anchor="middle" font-size="13" font-weight="700" fill="#b4234a">Ruby <tspan font-family="Consolas, monospace">policy_ruby</tspan></text>
   <text x="312" y="168" text-anchor="middle" font-size="11" fill="#1b2433">UNION of both tables · mapped columns</text>
-  <text x="312" y="184" text-anchor="middle" font-size="11" fill="#5b6576">product_line · standard status · expectations</text>
+  <text x="312" y="184" text-anchor="middle" font-size="11" fill="#5b6576">product_line · standard status · constraints</text>
   <rect x="202" y="216" width="221" height="74" rx="8" fill="#e8f3fb" stroke="#2272b4" stroke-width="1.6"/>
   <text x="312" y="237" text-anchor="middle" font-size="13" font-weight="700" fill="#2272b4">Diamond <tspan font-family="Consolas, monospace">policy_diamond</tspan></text>
   <text x="312" y="256" text-anchor="middle" font-size="11" fill="#1b2433">5 reporting columns</text>
@@ -38,7 +38,7 @@
   <rect x="471" y="118" width="248" height="74" rx="8" fill="#fff" stroke="#1b2433"/>
   <text x="595" y="140" text-anchor="middle" font-size="13" font-weight="700" fill="#1b2433">Catalog Explorer</text>
   <text x="595" y="160" text-anchor="middle" font-size="11" fill="#5b6576">lineage source → ruby → diamond · column docs</text>
-  <text x="595" y="176" text-anchor="middle" font-size="11" fill="#5b6576">data-quality results · owner · refresh schedule</text>
+  <text x="595" y="176" text-anchor="middle" font-size="11" fill="#5b6576">data-quality checks · owner · scheduled refresh</text>
   <rect x="471" y="206" width="248" height="82" rx="8" fill="#fff" stroke="#d9480f" stroke-width="1.8"/>
   <text x="595" y="228" text-anchor="middle" font-size="13" font-weight="700" fill="#d9480f">③ Metric view <tspan font-family="Consolas, monospace">policy_metrics</tspan></text>
   <text x="595" y="248" text-anchor="middle" font-size="11" fill="#1b2433">policies · in force · in-force rate · premium</text>
@@ -96,7 +96,7 @@
     <text x="421" y="624">✓ Consumer access or Databricks SQL for viewers</text>
     <text x="421" y="648">✓ UC: USE CATALOG / SCHEMA + SELECT on sources;</text>
     <text x="439" y="664" fill="#5b6576">CREATE SCHEMA in the target (or one per attendee)</text>
-    <text x="421" y="688">✓ Serverless pipelines + notebooks</text>
+    <text x="421" y="688">✓ Serverless notebooks</text>
     <text x="421" y="712">✓ Git folders + Git provider credentials</text>
     <text x="421" y="736">✓ Optional: ASSIGN on system.certification_status</text>
     <text x="439" y="752" fill="#5b6576">(to tag the metric view as certified)</text>
@@ -109,7 +109,7 @@
     <text x="874" y="592" fill="#5b6576">Genie are built into the workspace.</text>
     <text x="856" y="618">€ Genie One / Genie Agents: free for users</text>
     <text x="874" y="634" fill="#5b6576">until 31 Jan 2027 (service principals billed).</text>
-    <text x="856" y="660">⚠ Run the pipeline and create the metric</text>
+    <text x="856" y="660">⚠ Build the tables and create the metric</text>
     <text x="874" y="676" fill="#5b6576">view (Modules 1–3) before the dashboard</text>
     <text x="874" y="692" fill="#5b6576">and the Genie Agent.</text>
     <text x="856" y="718">⚠ Own tables? Only the ruby SELECTs change:</text>

@@ -34,7 +34,7 @@
             "multilineTextboxSpec": {
               "lines": [
                 "## Policy Overview\n",
-                "Diamond table `policy_diamond` and certified metric view `policy_metrics` \u00b7 built by the ruby \u2192 diamond pipeline \u00b7 synthetic data \u00b7 filter by product line and status\n"
+                "Diamond table `policy_diamond` and certified metric view `policy_metrics` \u00b7 built from the ruby and diamond tables \u00b7 synthetic data \u00b7 filter by product line and status\n"
               ]
             }
           },

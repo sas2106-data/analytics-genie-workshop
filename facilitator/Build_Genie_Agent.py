@@ -1,6 +1,8 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # Module 5 · Create the Genie Agent (30 min)
+# MAGIC # Facilitator · Build the Genie Agent
+# MAGIC
+# MAGIC Participants do this in the UI (see `notebooks/05_…`). Run this notebook to build it for them, or for a dry run.
 # MAGIC
 # MAGIC **Goal:** business users ask questions in plain language and get **the same numbers as the dashboard**, because
 # MAGIC Genie reads the same diamond table and certified metric view.
@@ -102,7 +104,7 @@ space = {
     "data_sources": {"tables": [
         {"identifier": f"{gold}.policy_diamond",
          "description": ["Diamond table: one row per annuity or life policy, with product line, standardised status, "
-                         "issue date and premium. Built by the ruby → diamond pipeline."]},
+                         "issue date and premium. Built from the ruby table in Module 1."]},
         {"identifier": f"{gold}.policy_metrics",
          "description": ["Certified metric view: total_policies, in_force_policies, in_force_rate, total_premium, "
                          "avg_premium. Query measures with MEASURE()."]}]},
