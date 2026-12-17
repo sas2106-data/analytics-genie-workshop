@@ -1,13 +1,24 @@
 {
   "datasets": [
     {
-      "name": "policies",
-      "displayName": "Policies (diamond)",
+      "name": "kpis",
+      "displayName": "KPIs (diamond_policy_kpis)",
       "queryLines": [
-        "SELECT policy_number, product_line, policy_status, issue_date,\n",
-        "       CAST(date_trunc('month', issue_date) AS DATE) AS issue_month,\n",
-        "       CASE WHEN policy_status = 'In force' THEN 1 ELSE 0 END AS is_in_force, premium_amount\n",
-        "FROM policy_diamond"
+        "SELECT * FROM diamond_policy_kpis"
+      ]
+    },
+    {
+      "name": "monthly",
+      "displayName": "Monthly issuance (diamond_monthly_issuance)",
+      "queryLines": [
+        "SELECT * FROM diamond_monthly_issuance"
+      ]
+    },
+    {
+      "name": "channel",
+      "displayName": "Channel mix (diamond_channel_mix)",
+      "queryLines": [
+        "SELECT * FROM diamond_channel_mix"
       ]
     },
     {
@@ -16,9 +27,9 @@
       "queryLines": [
         "SELECT product_line, policy_status,\n",
         "       MEASURE(total_policies) AS total_policies, MEASURE(in_force_policies) AS in_force_policies,\n",
-        "       MEASURE(in_force_rate) AS in_force_rate, MEASURE(total_premium) AS total_premium,\n",
-        "       MEASURE(avg_premium) AS avg_premium\n",
-        "FROM policy_metrics\nGROUP BY ALL"
+        "       MEASURE(in_force_rate) AS in_force_rate, MEASURE(total_premium) AS total_premium\n",
+        "FROM policy_metrics\n",
+        "GROUP BY ALL"
       ]
     }
   ],
@@ -34,7 +45,7 @@
             "multilineTextboxSpec": {
               "lines": [
                 "## Policy Overview\n",
-                "Diamond table `policy_diamond` and certified metric view `policy_metrics` \u00b7 built from the ruby and diamond tables \u00b7 synthetic data \u00b7 filter by product line and status\n"
+                "Gold tables `diamond_*` and the certified metric view `policy_metrics` \u00b7 onyx sources \u2192 ruby (silver) \u2192 diamond (gold) \u00b7 synthetic data \u00b7 filter by product line\n"
               ]
             }
           },
@@ -50,9 +61,9 @@
             "name": "a1000002",
             "queries": [
               {
-                "name": "f_product_line_policies",
+                "name": "f_pl_kpis",
                 "query": {
-                  "datasetName": "policies",
+                  "datasetName": "kpis",
                   "fields": [
                     {
                       "name": "product_line",
@@ -63,7 +74,33 @@
                 }
               },
               {
-                "name": "f_product_line_certified",
+                "name": "f_pl_monthly",
+                "query": {
+                  "datasetName": "monthly",
+                  "fields": [
+                    {
+                      "name": "product_line",
+                      "expression": "`product_line`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "f_pl_channel",
+                "query": {
+                  "datasetName": "channel",
+                  "fields": [
+                    {
+                      "name": "product_line",
+                      "expression": "`product_line`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "f_pl_certified",
                 "query": {
                   "datasetName": "certified",
                   "fields": [
@@ -84,12 +121,22 @@
                   {
                     "fieldName": "product_line",
                     "displayName": "Product line",
-                    "queryName": "f_product_line_policies"
+                    "queryName": "f_pl_kpis"
                   },
                   {
                     "fieldName": "product_line",
                     "displayName": "Product line",
-                    "queryName": "f_product_line_certified"
+                    "queryName": "f_pl_monthly"
+                  },
+                  {
+                    "fieldName": "product_line",
+                    "displayName": "Product line",
+                    "queryName": "f_pl_channel"
+                  },
+                  {
+                    "fieldName": "product_line",
+                    "displayName": "Product line",
+                    "queryName": "f_pl_certified"
                   }
                 ]
               },
@@ -102,68 +149,7 @@
           "position": {
             "x": 0,
             "y": 2,
-            "width": 3,
-            "height": 2
-          }
-        },
-        {
-          "widget": {
-            "name": "a1000003",
-            "queries": [
-              {
-                "name": "f_policy_status_policies",
-                "query": {
-                  "datasetName": "policies",
-                  "fields": [
-                    {
-                      "name": "policy_status",
-                      "expression": "`policy_status`"
-                    }
-                  ],
-                  "disaggregated": false
-                }
-              },
-              {
-                "name": "f_policy_status_certified",
-                "query": {
-                  "datasetName": "certified",
-                  "fields": [
-                    {
-                      "name": "policy_status",
-                      "expression": "`policy_status`"
-                    }
-                  ],
-                  "disaggregated": false
-                }
-              }
-            ],
-            "spec": {
-              "version": 2,
-              "widgetType": "filter-multi-select",
-              "encodings": {
-                "fields": [
-                  {
-                    "fieldName": "policy_status",
-                    "displayName": "Policy status",
-                    "queryName": "f_policy_status_policies"
-                  },
-                  {
-                    "fieldName": "policy_status",
-                    "displayName": "Policy status",
-                    "queryName": "f_policy_status_certified"
-                  }
-                ]
-              },
-              "frame": {
-                "showTitle": true,
-                "title": "Policy status"
-              }
-            }
-          },
-          "position": {
-            "x": 3,
-            "y": 2,
-            "width": 3,
+            "width": 6,
             "height": 2
           }
         },
@@ -174,11 +160,11 @@
               {
                 "name": "main_query",
                 "query": {
-                  "datasetName": "policies",
+                  "datasetName": "kpis",
                   "fields": [
                     {
                       "name": "total_policies",
-                      "expression": "COUNT(`policy_number`)"
+                      "expression": "SUM(`total_policies`)"
                     }
                   ],
                   "disaggregated": false
@@ -221,11 +207,11 @@
               {
                 "name": "main_query",
                 "query": {
-                  "datasetName": "policies",
+                  "datasetName": "kpis",
                   "fields": [
                     {
                       "name": "in_force",
-                      "expression": "SUM(`is_in_force`)"
+                      "expression": "SUM(`in_force_policies`)"
                     }
                   ],
                   "disaggregated": false
@@ -268,11 +254,11 @@
               {
                 "name": "main_query",
                 "query": {
-                  "datasetName": "policies",
+                  "datasetName": "kpis",
                   "fields": [
                     {
                       "name": "in_force_rate",
-                      "expression": "AVG(`is_in_force`)"
+                      "expression": "SUM(`in_force_policies`) / SUM(`total_policies`)"
                     }
                   ],
                   "disaggregated": false
@@ -315,11 +301,11 @@
               {
                 "name": "main_query",
                 "query": {
-                  "datasetName": "policies",
+                  "datasetName": "kpis",
                   "fields": [
                     {
                       "name": "total_premium",
-                      "expression": "SUM(`premium_amount`)"
+                      "expression": "SUM(`total_premium`)"
                     }
                   ],
                   "disaggregated": false
@@ -364,7 +350,7 @@
               {
                 "name": "main_query",
                 "query": {
-                  "datasetName": "policies",
+                  "datasetName": "monthly",
                   "fields": [
                     {
                       "name": "issue_month",
@@ -372,7 +358,7 @@
                     },
                     {
                       "name": "policies",
-                      "expression": "COUNT(`policy_number`)"
+                      "expression": "SUM(`policies_issued`)"
                     },
                     {
                       "name": "product_line",
@@ -437,7 +423,7 @@
               {
                 "name": "main_query",
                 "query": {
-                  "datasetName": "policies",
+                  "datasetName": "kpis",
                   "fields": [
                     {
                       "name": "policy_status",
@@ -445,7 +431,7 @@
                     },
                     {
                       "name": "policies",
-                      "expression": "COUNT(`policy_number`)"
+                      "expression": "SUM(`total_policies`)"
                     }
                   ],
                   "disaggregated": false
@@ -509,7 +495,7 @@
               {
                 "name": "main_query",
                 "query": {
-                  "datasetName": "policies",
+                  "datasetName": "kpis",
                   "fields": [
                     {
                       "name": "product_line",
@@ -517,7 +503,7 @@
                     },
                     {
                       "name": "premium",
-                      "expression": "SUM(`premium_amount`)"
+                      "expression": "SUM(`total_premium`)"
                     }
                   ],
                   "disaggregated": false
@@ -583,15 +569,19 @@
               {
                 "name": "main_query",
                 "query": {
-                  "datasetName": "policies",
+                  "datasetName": "channel",
                   "fields": [
+                    {
+                      "name": "distribution_channel",
+                      "expression": "`distribution_channel`"
+                    },
+                    {
+                      "name": "premium",
+                      "expression": "SUM(`total_premium`)"
+                    },
                     {
                       "name": "product_line",
                       "expression": "`product_line`"
-                    },
-                    {
-                      "name": "avg_premium",
-                      "expression": "AVG(`premium_amount`)"
                     }
                   ],
                   "disaggregated": false
@@ -603,21 +593,21 @@
               "widgetType": "bar",
               "encodings": {
                 "y": {
-                  "fieldName": "product_line",
+                  "fieldName": "distribution_channel",
                   "scale": {
                     "type": "categorical",
                     "sort": {
                       "by": "x-reversed"
                     }
                   },
-                  "displayName": "Product line"
+                  "displayName": "Channel"
                 },
                 "x": {
-                  "fieldName": "avg_premium",
+                  "fieldName": "premium",
                   "scale": {
                     "type": "quantitative"
                   },
-                  "displayName": "Average premium",
+                  "displayName": "Total premium",
                   "format": {
                     "type": "number-currency",
                     "currencyCode": "USD",
@@ -630,11 +620,18 @@
                 },
                 "label": {
                   "show": true
+                },
+                "color": {
+                  "fieldName": "product_line",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Product line"
                 }
               },
               "frame": {
                 "showTitle": true,
-                "title": "Average premium by product line"
+                "title": "Premium by distribution channel"
               },
               "mark": {
                 "colors": [
@@ -682,10 +679,6 @@
                     {
                       "name": "total_premium",
                       "expression": "`total_premium`"
-                    },
-                    {
-                      "name": "avg_premium",
-                      "expression": "`avg_premium`"
                     }
                   ],
                   "disaggregated": true
@@ -741,19 +734,6 @@
                   {
                     "fieldName": "total_premium",
                     "displayName": "Total premium",
-                    "format": {
-                      "type": "number-currency",
-                      "currencyCode": "USD",
-                      "abbreviation": "compact",
-                      "decimalPlaces": {
-                        "type": "max",
-                        "places": 1
-                      }
-                    }
-                  },
-                  {
-                    "fieldName": "avg_premium",
-                    "displayName": "Avg premium",
                     "format": {
                       "type": "number-currency",
                       "currencyCode": "USD",

@@ -1,162 +1,97 @@
-# Two Tables → Ruby → Diamond → Certified Metrics → Dashboard + Genie: step-by-step
+# Onyx → Ruby (silver) → Diamond (gold) → Metric View → Dashboard + Genie: step-by-step
 
-**Audience:** report developers · **Duration:** 3.5 hours with 2 breaks · **Compute:** serverless notebooks + a serverless SQL warehouse · **Architecture:** [`docs/architecture.png`](docs/architecture.png)
+**Audience:** report developers · **Duration:** about 3 hours · **Compute:** serverless notebooks and jobs + a serverless SQL warehouse · **Architecture:** [`docs/architecture.png`](docs/architecture.png)
 
-Everything participants run is **SQL**. Each module is one SQL notebook: numbered steps, the SQL to run, and what to
-do in the UI where SQL doesn't reach (the dashboard editor and the Genie editor).
-
-The flow:
-- **① Layered architecture:** union two tables into the **ruby** table, pare it down to 5 columns in the **diamond** table.
-- **② After the table:** documentation, lineage and data quality.
-- **③ Certified metric view:** the KPIs defined once in Unity Catalog.
-- **④ AI/BI dashboard** for report developers.
-- **⑤ Genie Agent** for business self-serve, on the same data.
-- **⑥ Governance, sharing and access control.**
+Every step is one **SQL notebook**. Run it top to bottom; where a step happens in the UI (the ETL job, descriptions,
+dashboard, Genie), the notebook tells you what to click and gives you the SQL or text to paste.
 
 ![Architecture](docs/architecture.png)
 
-## What's in this repo
+| Step | Notebook | What you do | Time |
+|---|---|---|---|
+| 00 | `00_Setup` | Check for the `onyx` schema; create the two source tables with synthetic data; create your schema | 10 min |
+| 01 | `01_Explore_Sources` | Select the top 100 rows from each source table | 10 min |
+| 02 | `02_Ruby_Silver_ETL` | Union the tables, apply data quality rules (no nulls, known status), load **ruby** (silver); create the **ETL job** | 35 min |
+| 03 | `03_Diamond_Gold` | Build three KPI-driven **diamond** (gold) tables | 20 min |
+| 04 | `04_Metric_View` | Create the certified metric view `policy_metrics`, query it with `MEASURE()` | 20 min |
+| 05 | `05_Table_Descriptions` | Add table and column descriptions in Catalog Explorer (UI), then the same in SQL | 15 min |
+| 06 | `06_AIBI_Dashboard` | Build and publish the *Policy Overview* dashboard | 40 min |
+| 07 | `07_Genie_Agent` | Create the Genie agent, ask questions, check the answers | 25 min |
+| 08 | `08_Cleanup` | Drop your schema | 5 min |
 
-| Path | Who | What it is |
-|---|---|---|
-| `notebooks/00_Setup` … `06_Governance` | Participants | **One SQL notebook per module**, top to bottom |
-| `notebooks/07_Cleanup` | Participants | Drop your schema at the end |
-| `sql/01_explore_sources.sql`, `sql/03_metric_view.sql` | Participants | The same SQL for the SQL Editor, if you prefer it to notebooks |
-| `dashboards/policy_overview.lvdash.json` | Participants | The finished dashboard (answer key) |
-| `genie/instructions.md` | Participants | Genie instructions, example SQL and sample questions |
-| `facilitator/Run_All` | Facilitator | Dry run: every SQL notebook in order, plus the dashboard and Genie Agent |
-| `facilitator/Build_Dashboard`, `facilitator/Build_Genie_Agent` | Facilitator | Build the dashboard or the Genie Agent for someone who fell behind |
+**Every notebook starts the same way:** attach to **Serverless**, run the first cell, and type the same three widget
+values: `catalog`, `source_schema` (`onyx`) and `target_schema` (your own, e.g. `policy_tables_jane`).
 
 ---
 
-## Step 0 · Before the day (admins, about one week ahead)
+## Before the day (admins)
 
 **Account admin**
 1. Attach the workspace to a Unity Catalog metastore.
-2. Turn on **partner-powered AI features** at account and workspace level. Genie needs this.
-3. Turn on **cross-Geo processing** if the workspace's Geo requires it for Genie.
-4. Sync an Entra ID group for attendees and viewers into the **account**, e.g. `workshop-users`, and assign it to the workspace. Unity Catalog grants only accept account-level groups.
+2. Turn on **partner-powered AI features** at account and workspace level (Genie needs them), and **cross-Geo processing** if the workspace's Geo requires it.
 
 **Workspace admin**
-5. Make sure **serverless notebooks** are available.
-6. Make sure there's a **serverless (or pro) SQL warehouse**, and give the group `CAN USE` on it.
-7. **Entitlements:** **Databricks SQL** for report developers (SQL Editor, dashboards, creating Genie Agents); **consumer access** or Databricks SQL for viewers.
-8. **Unity Catalog grants:**
-   - `USE CATALOG`, `USE SCHEMA` and `SELECT` on the source schema `onyx` (tables `annuity_policy`, `life_policy`);
-   - `USE CATALOG` and `CREATE SCHEMA` on the **target** catalog, or pre-create a schema per attendee. The target can be a different catalog from the sources.
-9. **Optional:** grant `ASSIGN` on the `system.certification_status` governed tag, so attendees can mark the metric view as certified.
-10. Make this repo available in your Git provider. Attendees clone it as a **Git folder** and need Git credentials set under **Settings → Linked accounts**.
+3. Make sure **serverless notebooks and jobs** are available, and a **serverless (or pro) SQL warehouse** with `CAN USE` for attendees.
+4. Give report developers the **Databricks SQL** entitlement (SQL Editor, dashboards, Genie authoring).
+5. **Unity Catalog:** `USE CATALOG` and `CREATE SCHEMA` on the workshop catalog, or pre-create the `onyx` schema and one schema per attendee.
+6. **Optional:** `ASSIGN` on the `system.certification_status` governed tag, so attendees can certify the metric view.
+7. Make this repo available in your Git provider. Attendees clone it as a **Git folder** (**Settings → Linked accounts** for Git credentials).
 
-> **Not needed:** pipelines, Databricks Apps, or any separate BI tool.
-
-**Source data**
-- Two related tables, already sourced, in the **`onyx`** schema: `annuity_policy` and `life_policy`.
-- They describe the same thing (a policy) with **different column names** and **different status values**. That's what the ruby table resolves.
-- **Different column names in your copy?** Only the two `SELECT`s in Module 1 Step 2 change: map each column to the ruby names and adjust the status mapping. Everything after ruby stays the same.
-- **No data yet?** `00_Setup` has an optional cell that creates about 3,000 annuity and 5,000 life policies, with inconsistent status spellings and a few rows with no policy number.
-
-**Dry run (facilitator)**
-1. Open `facilitator/Run_All` and set the widgets: the source catalog and schema (`onyx`), the target catalog and schema, `warehouse_id` and `group_name`.
-2. Click **Run all**. It takes about 5 minutes and ends with links to the dashboard and the Genie Agent.
-3. Open both and check that they agree, for example on in-force policies by product line.
-4. Run `notebooks/07_Cleanup`, then delete the dashboard and the Genie Agent.
+**Dry run (facilitator):** open `facilitator/Run_All`, set `catalog`, `source_schema`, `target_schema` and `warehouse_id`,
+and **Run all**. About 5 minutes later you have the source tables, the ETL job (run once), ruby, the three diamond tables,
+the metric view, a published dashboard and a Genie agent.
 
 ---
 
-## 0:00 · Welcome & objectives (5 min)
+## 00 · Setup
+`SELECT … FROM information_schema.schemata` shows whether `onyx` exists. `CREATE SCHEMA IF NOT EXISTS` and
+`CREATE TABLE IF NOT EXISTS … AS SELECT … FROM range(…)` create the schema and about 3,000 annuity and 5,000 life
+policies, without touching tables that already exist. The data has different column names, inconsistent status
+spellings, and a few rows with missing values on purpose.
 
-Introductions and goals for the day. Check that everyone can log in, open the **SQL Editor**, and see the Git folder.
+## 01 · Explore the sources
+`SELECT * … LIMIT 100` on each table. Spot the differences ruby has to resolve: `policy_number` / `policy_no`,
+`contract_status` / `policy_status`, `single_premium` / `annual_premium`, and status values such as `Active`, `ACTIVE`,
+`In Force`, `INFORCE`.
 
-## 0:05 · Overview of Databricks (10 min)
+## 02 · Ruby (silver): union, data quality, ETL job
+1. **Union** both tables into `policy_staging` with `UNION ALL`, renaming columns and standardising status (`CASE`).
+2. **Data quality:** count the rows that break each rule: `policy_number` null, `issue_date` null, premium null or ≤ 0, status `Unknown`.
+3. **Load ruby:** `CREATE OR REPLACE TABLE policy_ruby AS SELECT … WHERE <the four rules>`. Check: 8,000 staged rows → about 7,950 in ruby, and zero rows breaking a rule.
+4. **Create the ETL job (UI):** **Jobs & Pipelines → Create → Job**, task `ruby_silver` (this notebook) → task `diamond_gold` (`03_Diamond_Gold`), job parameters `catalog`, `source_schema`, `target_schema`, **Run now**, then add a daily schedule.
 
-| Platform area | What it does | Today |
+## 03 · Diamond (gold): KPI tables
+| Table | Business question | Grain |
 |---|---|---|
-| **Delta tables** | Governed tables you build and refresh with plain SQL, with constraints that protect every load | Module 1 |
-| **Unity Catalog** | One governance layer: grants, row filters, column masks, lineage, audit, certified assets | Modules 2, 3 and 6 |
-| **Metric views** | Business measures defined once in Unity Catalog and reused by dashboards, Genie and SQL | Module 3 |
-| **Databricks SQL** | Serverless SQL warehouses, the SQL Editor and SQL notebooks | Modules 1–6 |
-| **AI/BI dashboards** | Governed, shareable dashboards built into the workspace | Module 4 |
-| **Genie** | Natural-language questions over governed data (Genie Agents and Genie One) | Module 5 |
+| `diamond_policy_kpis` | Policies, in force, premium | product line × status |
+| `diamond_monthly_issuance` | Policies issued per month | month × product line |
+| `diamond_channel_mix` | Premium by distribution channel, and share | product line × channel |
 
-End on the architecture diagram: **source → ruby → diamond**, then one diamond table feeding two surfaces.
+The last cell checks that gold adds up to silver.
 
-**Every notebook starts the same way:** attach to **Serverless**, run the first cell, and type the same four widget
-values: `source_catalog`, `source_schema` (`onyx`), `target_catalog`, `target_schema` (e.g. `policy_tables_jane`).
+## 04 · Certified metric view
+`CREATE OR REPLACE VIEW policy_metrics WITH METRICS LANGUAGE YAML` on **ruby** (row-level, so rates re-aggregate
+correctly): dimensions product line, status, channel, issue year and month; measures total and in-force policies,
+in-force rate, total, in-force and average premium. Query with `MEASURE()`, compare with the gold KPI table, and certify
+with `ALTER VIEW … SET TAGS ('system.certification_status' = 'certified')`.
 
-## 0:15 · Module 1 — Layered architecture: the ruby and diamond tables (30 min)
+## 05 · Table descriptions
+In **Catalog Explorer**, use **AI generate** for the table description and the column comments of `policy_ruby` and
+the three diamond tables, then edit and save. The notebook then sets the workshop wording with `COMMENT ON TABLE` and
+`ALTER TABLE … ALTER COLUMN … COMMENT`, and lists everything from `information_schema`.
 
-**Notebook:** `notebooks/01_Ruby_and_Diamond`
+## 06 · AI/BI dashboard
+Four datasets (the three gold tables and the metric view; the notebook prints the SQL), four counters, a monthly trend,
+bars by status, product line and channel, the certified table, and a product-line filter. **Publish** and **Share**. The
+notebook's last query confirms the counters and the metric view agree. Answer key: `dashboards/policy_overview.lvdash.json`.
 
-| Layer | Table | What it's for |
-|---|---|---|
-| Source | `annuity_policy`, `life_policy` | Already sourced. Left as they are |
-| **Ruby** | `policy_ruby` | Both tables **unioned** into one table: shared column names, a `product_line` column, standardised status. Rows without a policy number are left out |
-| **Diamond** | `policy_diamond` | Pared down to the **5 columns** reporting needs: `policy_number`, `product_line`, `policy_status`, `issue_date`, `premium_amount` |
+## 07 · Genie agent
+**Genie → New** with the metric view and the three gold tables, the text instructions, two example SQL queries and
+three sample questions (all printed by the notebook, and in `genie/instructions.md`). Ask the questions, click **Show
+code**, and compare with the notebook's check queries and the dashboard.
 
-1. **Look at the sources:** different column names (`policy_number` / `policy_no`, `contract_status` / `policy_status`), different status spellings, and a few rows with no policy number.
-2. **Build ruby:** `CREATE OR REPLACE TABLE` with a comment on every column, then `INSERT INTO … SELECT … UNION ALL SELECT …`. Add two `CHECK` constraints (`known_status`, `positive_premium`) so a bad future load fails instead of corrupting reports.
-3. **Build diamond:** the same pattern, 5 columns, `SELECT`ed from ruby.
-4. **Check the layers:** 3,000 + 5,000 source rows → 7,972 in ruby and diamond (28 rows had no policy number).
-5. **Keep it fresh:** the notebook *is* the refresh. **Schedule** it (e.g. daily at 06:00) and everything downstream always shows the latest data.
-
-## 0:45 · Module 2 — What happens after you've built a table you like (20 min)
-
-**Notebook:** `notebooks/02_After_the_Table`
-
-1. **Documentation:** Catalog Explorer → `policy_diamond` → **Overview**. The comments came from Module 1's SQL; query them from `information_schema.columns`; try **AI generate** on ruby; `COMMENT ON TABLE` in SQL.
-2. **Lineage:** the **Lineage** tab, down to column level, and the same in `system.access.table_lineage`.
-3. **Data quality:** three checks that must return 0 (missing key, duplicate key, non-positive premium); the constraints in `SHOW TBLPROPERTIES`; then try an insert that breaks `positive_premium` and watch Delta reject it.
-
-## 1:05 · Module 3 — The certified metric view (25 min)
-
-**Notebook:** `notebooks/03_Metric_View`
-
-1. **Why a metric view:** the overall in-force rate computed two ways (average of line rates 57.78% vs true rate 57.66%).
-2. **Create `policy_metrics`:** `CREATE OR REPLACE VIEW … WITH METRICS LANGUAGE YAML`, or paste the same YAML in **Catalog → Create → Metric view**.
-3. **Query it** with `MEASURE()`; with no `GROUP BY` you get the true overall rate.
-4. **Extend it:** add `issue_quarter` and the filtered measure `in_force_premium`. Nothing downstream breaks.
-5. **Certify it:** `ALTER VIEW policy_metrics SET TAGS ('system.certification_status' = 'certified')` (needs `ASSIGN` on the tag).
-
-## 1:30 · Break (10 min)
-
-## 1:40 · Module 4 — Build the AI/BI dashboard (50 min)
-
-**Notebook:** `notebooks/04_AIBI_Dashboard` (the SQL to paste, and the final check)
-
-1. **Dashboards → Create dashboard**, then **Data → Create from SQL** twice: *Policies (diamond)* and *Certified metrics*. The notebook prints both queries with your catalog and schema filled in.
-2. Build the visuals: four counters, a monthly trend by product line, bars by status and product line, and the certified-metrics table.
-3. Add `product_line` and `policy_status` filters connected to both datasets.
-4. **Parameter exercise:** a cloned dataset with `WHERE issue_date >= :from_date` and a date-picker filter.
-5. **Publish** with **embed credentials off**, **Share** with the group as **Can run**, copy the link.
-6. **Check:** the notebook's last query shows the counters and the metric view agree.
-
-**Fell behind?** Open `dashboards/policy_overview.lvdash.json` in the Git folder, set each dataset's catalog and schema, and publish. Or the facilitator runs `facilitator/Build_Dashboard`.
-
-## 2:30 · Module 5 — Create the Genie Agent (30 min)
-
-**Notebook:** `notebooks/05_Genie_Agent` (the text and SQL to paste, and queries to check Genie's answers)
-
-1. **Genie → New**, add `policy_diamond` and `policy_metrics`, choose the serverless warehouse.
-2. Paste the text instructions; add the two example SQL queries and the four sample questions.
-3. Ask business-style questions, click **Show code**, and compare with the notebook's check queries and the dashboard.
-4. **Monitoring:** review what was asked; turn a good answer into an instruction.
-
-**Fell behind?** The facilitator runs `facilitator/Build_Genie_Agent`.
-
-## 3:00 · Break (10 min)
-
-## 3:10 · Module 6 — Governance, sharing & access control (20 min)
-
-**Notebook:** `notebooks/06_Governance` (a fifth widget: `group_name`)
-
-1. **Grants:** `USE CATALOG`, `USE SCHEMA`, and `SELECT` on **`policy_diamond` and `policy_metrics` only**; `SHOW GRANTS` shows the group on diamond and the metric view, not on ruby.
-2. **Share** the dashboard and the Genie Agent as **Can run**.
-3. **Embedded credentials:** off means each viewer's Unity Catalog permissions apply; Genie always uses the viewer's data access.
-4. **Demo, different rows per viewer:** create `product_filter`, then `ALTER TABLE policy_diamond SET ROW FILTER product_filter ON (product_line)`. Group members now see only Life policies in the dashboard and Genie. `ALTER TABLE policy_diamond DROP ROW FILTER` undoes it.
-
-Wrap up: two sources, two layers, one governed table, two surfaces, one set of numbers.
-
-**Clean up:** run `notebooks/07_Cleanup`, then delete your dashboard and Genie Agent.
+## 08 · Clean up
+Delete your job, dashboard and Genie agent in the UI, then run the notebook to drop your schema. Onyx isn't touched.
 
 ---
 
@@ -164,12 +99,10 @@ Wrap up: two sources, two layers, one governed table, two surfaces, one set of n
 
 | Symptom | Fix |
 |---|---|
-| *TABLE_OR_VIEW_NOT_FOUND* on a source | Check the `source_catalog` and `source_schema` widgets (`onyx`), and that you have `SELECT` on the sources. |
-| *UNRESOLVED_COLUMN* in Module 1 Step 2 | Your source columns have different names. Map them in the two `SELECT`s. |
-| `DELTA_VIOLATE_CONSTRAINT_WITH_VALUES` on `known_status` | A status value isn't in the mapping, so it became `Unknown`. Add the value to the `CASE` and run the cell again. |
-| A widget value seems ignored | Widgets are per notebook. Type the same values at the top of each notebook. |
-| `MEASURE` errors such as *cannot resolve* | Every measure from a metric view must be wrapped in `MEASURE(<name>)`. Dimensions are not. |
-| Dashboard viewers see *Permission denied* | Embed credentials is off, so grant the viewer `SELECT` on `policy_diamond` and `policy_metrics`, or turn embedding on. |
-| The Genie sidebar icon shows but Genie won't open | Partner-powered AI features are off (account admin). |
-| `GRANT … TO workshop-users` fails with *PRINCIPAL_DOES_NOT_EXIST* | The group is workspace-local. Use an account-level group. |
-| `SET TAGS ('system.certification_status' …)` is denied | You need `ASSIGN` on that governed tag. Skip it, or ask an admin. |
+| *TABLE_OR_VIEW_NOT_FOUND* | Check the three widgets. They're per notebook: type the same values at the top of each one. |
+| Ruby has far fewer rows than expected | Look at Step 2's rule counts; a status value may be missing from the `CASE`, so it became `Unknown`. |
+| The ETL job fails on a task | Open the failed task: the notebook output shows the cell and the error. Check the job parameters match your widgets. |
+| `MEASURE` errors such as *cannot resolve* | Wrap every measure in `MEASURE(<name>)`. Dimensions are not wrapped. |
+| Dashboard viewers see *Permission denied* | Embed credentials is off, so viewers need `SELECT` on the gold tables and the metric view. |
+| Genie won't open | Partner-powered AI features are off (account admin). |
+| `SET TAGS ('system.certification_status' …)` is denied | You need `ASSIGN` on that tag. Skip it, or ask an admin. |
